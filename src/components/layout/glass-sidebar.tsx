@@ -52,7 +52,7 @@ function SidebarContent({
   })).filter((group) => group.items.length > 0)
 
   return (
-    <div className="flex h-full flex-col">
+    <div className="flex h-full min-h-0 flex-col">
       {/* Brand Row */}
       <div
         className={cn(
@@ -133,7 +133,7 @@ function SidebarContent({
       {/* Navigation Groups */}
       <nav
         aria-label="Primary Sidebar Navigation"
-        className="flex-1 space-y-5 overflow-y-auto px-3 py-3"
+        className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-3 py-3"
       >
         {visibleGroups.map((group) => (
           <div key={group.title} className="space-y-1">
@@ -277,7 +277,7 @@ export function GlassSidebar() {
       <GlassDialog open={mobileNavOpen} onOpenChange={setMobileNavOpen}>
         <GlassDialogContent
           hideClose
-          className="fixed left-3 top-3 h-[calc(100vh-1.5rem)] w-[280px] max-w-[calc(100vw-1.5rem)] translate-x-0 translate-y-0 rounded-[26px] p-0 max-h-none"
+          className="fixed left-3 top-[calc(env(safe-area-inset-top)+0.75rem)] h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-1.5rem)] w-[280px] max-w-[calc(100vw-1.5rem)] translate-x-0 translate-y-0 rounded-[26px] p-0 max-h-none overflow-hidden"
         >
           <GlassDialogTitle className="sr-only">Mobile Navigation</GlassDialogTitle>
           <button

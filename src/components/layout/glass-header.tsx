@@ -66,7 +66,7 @@ export function GlassHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-30 px-4 pt-3 sm:px-6 lg:px-7 lg:pt-4">
+    <header className="sticky top-0 z-30 px-3 pt-[calc(env(safe-area-inset-top)+0.75rem)] sm:px-6 lg:px-7 lg:pt-4">
       <div className="glass-header flex h-14 items-center justify-between gap-3 rounded-full px-3.5 sm:px-5">
         {/* Left: Sidebar Trigger + Breadcrumbs + Live Status */}
         <div className="flex items-center gap-2.5 min-w-0">
