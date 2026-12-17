@@ -1,0 +1,404 @@
+import { apiClient } from '@/lib/axios'
+import type {
+  AdminUser,
+  ApiEnvelope,
+  ClientItem,
+  DbCluster,
+  LoginResponse,
+  LoginTokenResponse,
+  MigrationRollout,
+  Plan,
+  ProvisioningJob,
+  ServiceItem,
+  TenantServiceConfig,
+} from '@/types/api'
+
+export const authApi = {
+  login: async (body: { email: string; password: string }) => {
+    const { data } = await apiClient.post<ApiEnvelope<LoginResponse>>('/auth/login', body)
+    return data.data
+  },
+  verifyOtp: async (body: { challenge_token: string; code: string }) => {
+    const { data } = await apiClient.post<ApiEnvelope<LoginTokenResponse>>('/auth/verify-otp', body)
+    return data.data
+  },
+  resendOtp: async (body: { challenge_token: string }) => {
+    const { data } = await apiClient.post<ApiEnvelope<{
+      sent: boolean
+      email_masked: string
+      expires_in: number
+      resend_cooldown: number
+      delivery_mode: 'smtp' | 'console'
+      dev_otp_code?: string
+    }>>('/auth/resend-otp', body)
+    return data.data
+  },
+  logout: async (refreshToken: string) => {
+    await apiClient.post('/auth/logout', { refresh_token: refreshToken })
+  },
+  me: async () => {
+    const { data } = await apiClient.get<ApiEnvelope<AdminUser>>('/auth/me')
+    return data.data
+  },
+  updateMe: async (body: { name?: string; email?: string; login_otp_enabled?: boolean }) => {
+    const { data } = await apiClient.patch<ApiEnvelope<AdminUser>>('/auth/me', body)
+    return data.data
+  },
+  changePassword: async (body: { current_password: string; new_password: string }) => {
+    const { data } = await apiClient.post<ApiEnvelope<{ changed: boolean }>>('/auth/change-password', body)
+    return data.data
+  },
+}
+
+export interface ServiceControlSettings {
+  maintenance_mode: {
+    enabled: boolean
+    message: string
+  }
+  announcement: {
+    enabled: boolean
+    level: 'info' | 'warning' | 'danger'
+    title: string
+    message: string
+  }
+  feature_flags: {
+    registration_enabled: boolean
+    google_oauth_enabled: boolean
+    ai_chat_enabled: boolean
+    whatsapp_bot_enabled: boolean
+    web_push_enabled: boolean
+  }
+}
+
+export interface ServicePresenceSnapshot {
+  total_connections: number
+  online_users_count: number
+  guest_connections: number
+  users: Array<{
+    user_id: string
+    email: string
+    full_name: string
+    devices: string[]
+    tabs: number
+    ip: string
+    connected_at: string
+  }>
+}
+
+export interface ServiceLiveMonitorData {
+  _proxy_latency_ms?: number
+  presence?: ServicePresenceSnapshot
+  service: {
+    name: string
+    env: string
+    timezone: string
+    server_time: string
+    hostname: string
+    cpu_load_1m: number
+    started_at: string
+    uptime_seconds: number
+    node_version: string
+    pid: number
+    memory_mb: { rss: number; heap_used: number; heap_total: number }
+    totals: { requests: number; errors_4xx: number; errors_5xx: number; avg_latency_ms: number }
+    rpm_series: Array<{ minute: string; requests: number; errors: number; avg_ms: number }>
+    recent_requests: Array<{
+      timestamp: string
+      request_id: string | null
+      method: string
+      path: string
+      status: number
+      duration_ms: number
+      ip: string | null
+    }>
+    recent_errors: Array<{
+      timestamp: string
+      request_id: string | null
+      method: string
+      path: string
+      status: number
+      duration_ms: number
+      ip: string | null
+    }>
+  }
+  dependencies: {
+    postgres: { status: string; latency_ms?: number; database?: string; size?: string; active_connections?: number; error?: string }
+    waha: { status: string; latency_ms?: number; session?: string; session_status?: string; me_id?: string | null; me_name?: string | null; error?: string }
+    storage: { status: string; enabled?: boolean; endpoint?: string; bucket?: string | null; latency_ms?: number; error?: string }
+    web_push: { status: string; configured: boolean; devices: number }
+    ai: { primary_provider: string; allow_server_key: boolean; server_gemini_ready: boolean; server_openai_ready: boolean }
+  }
+  metrics: {
+    total_users: number
+    active_users: number
+    suspended_users: number
+    total_households: number
+    total_transactions: number
+    transactions_today: number
+    wa_messages_today: number
+    push_devices: number
+    unread_notifications: number
+  }
+  settings: ServiceControlSettings
+}
+
+export interface ServiceControlUser {
+  id: string
+  email: string
+  full_name: string
+  whatsapp_phone: string | null
+  is_active: boolean
+  last_login_at: string | null
+  created_at: string
+  household_count: number
+  transaction_count: number
+  push_device_count: number
+}
+
+export interface ServiceControlHousehold {
+  id: string
+  name: string
+  base_currency: string
+  whatsapp_group_id: string | null
+  created_at: string
+  owner_name: string | null
+  owner_email: string | null
+  member_count: number
+  wallet_count: number
+  transaction_count: number
+  total_balance: number
+}
+
+export const servicesApi = {
+  list: async (params?: Record<string, unknown>) => {
+    const { data } = await apiClient.get<ApiEnvelope<ServiceItem[]>>('/services', { params })
+    return data
+  },
+  detail: async (id: string) => {
+    const { data } = await apiClient.get<ApiEnvelope<ServiceItem>>(`/services/${id}`)
+    return data.data
+  },
+  create: async (body: Record<string, unknown>) => {
+    const { data } = await apiClient.post<ApiEnvelope<ServiceItem>>('/services', body)
+    return data.data
+  },
+  update: async (id: string, body: Record<string, unknown>) => {
+    const { data } = await apiClient.patch<ApiEnvelope<ServiceItem>>(`/services/${id}`, body)
+    return data.data
+  },
+  remove: async (id: string) => {
+    const { data } = await apiClient.delete<ApiEnvelope<{ id: string; deleted: boolean }>>(`/services/${id}`)
+    return data.data
+  },
+  testConnection: async (id: string) => {
+    const { data } = await apiClient.post<ApiEnvelope<{ ok: boolean; latency_ms: number; error?: { message: string }; migrations?: { latest_version?: string } }>>(`/services/${id}/test-connection`)
+    return data.data
+  },
+  monitorLive: async (id: string) => {
+    const { data } = await apiClient.get<ApiEnvelope<ServiceLiveMonitorData>>(`/services/${id}/monitor/live`)
+    return data.data
+  },
+  updateControlSettings: async (id: string, body: Partial<ServiceControlSettings>) => {
+    const { data } = await apiClient.patch<ApiEnvelope<ServiceControlSettings>>(`/services/${id}/control/settings`, body)
+    return data.data
+  },
+  listControlUsers: async (id: string, params?: { search?: string; status?: string; page?: number; limit?: number }) => {
+    const { data } = await apiClient.get<
+      ApiEnvelope<{ items: ServiceControlUser[]; meta: { page: number; limit: number; total: number; total_pages: number } }>
+    >(`/services/${id}/control/users`, { params })
+    return data.data
+  },
+  updateControlUserStatus: async (id: string, userId: string, is_active: boolean) => {
+    const { data } = await apiClient.patch<ApiEnvelope<{ id: string; is_active: boolean; sessions_revoked: boolean }>>(
+      `/services/${id}/control/users/${userId}/status`,
+      { is_active },
+    )
+    return data.data
+  },
+  forceLogoutControlUser: async (id: string, userId: string) => {
+    const { data } = await apiClient.post<ApiEnvelope<{ id: string; revoked_tokens: number }>>(
+      `/services/${id}/control/users/${userId}/force-logout`,
+    )
+    return data.data
+  },
+  listControlHouseholds: async (id: string, params?: { search?: string }) => {
+    const { data } = await apiClient.get<ApiEnvelope<{ items: ServiceControlHousehold[] }>>(
+      `/services/${id}/control/households`,
+      { params },
+    )
+    return data.data
+  },
+  runControlMigrations: async (id: string) => {
+    const { data } = await apiClient.post<
+      ApiEnvelope<{ batch: number; executed: string[]; applied_count: number; pending_count: number }>
+    >(`/services/${id}/control/migrations/run`)
+    return data.data
+  },
+  sendControlBroadcast: async (
+    id: string,
+    body: { title: string; message: string; severity: 'info' | 'warning' | 'danger' | 'success'; send_push: boolean; send_whatsapp: boolean; action_url?: string },
+  ) => {
+    const { data } = await apiClient.post<
+      ApiEnvelope<{ households_notified: number; push_delivered: number; whatsapp_delivered: number }>
+    >(`/services/${id}/control/broadcast`, body)
+    return data.data
+  },
+  runControlScheduler: async (id: string) => {
+    const { data } = await apiClient.post<ApiEnvelope<{ ran_at: string }>>(`/services/${id}/control/scheduler/run`)
+    return data.data
+  },
+}
+
+export const clustersApi = {
+  list: async (body: Record<string, unknown> = {}) => {
+    const { data } = await apiClient.post<ApiEnvelope<DbCluster[]>>('/clusters/list', body)
+    return data
+  },
+  create: async (body: Record<string, unknown>) => {
+    const { data } = await apiClient.post<ApiEnvelope<DbCluster>>('/clusters', body)
+    return data.data
+  },
+  update: async (id: string, body: Record<string, unknown>) => {
+    const { data } = await apiClient.patch<ApiEnvelope<DbCluster>>(`/clusters/${id}`, body)
+    return data.data
+  },
+  remove: async (id: string) => {
+    const { data } = await apiClient.delete<ApiEnvelope<{ id: string; deleted: boolean }>>(`/clusters/${id}`)
+    return data.data
+  },
+  testConnection: async (id: string) => {
+    const { data } = await apiClient.post<ApiEnvelope<{ ok: boolean; latency_ms?: number; message?: string; error?: string }>>(`/clusters/${id}/test-connection`)
+    return data.data
+  },
+}
+
+export const plansApi = {
+  list: async (body: Record<string, unknown> = {}) => {
+    const { data } = await apiClient.post<ApiEnvelope<Plan[]>>('/plans/list', body)
+    return data
+  },
+  create: async (body: Record<string, unknown>) => {
+    const { data } = await apiClient.post<ApiEnvelope<Plan>>('/plans', body)
+    return data.data
+  },
+  update: async (id: string, body: Record<string, unknown>) => {
+    const { data } = await apiClient.patch<ApiEnvelope<Plan>>(`/plans/${id}`, body)
+    return data.data
+  },
+  remove: async (id: string) => {
+    const { data } = await apiClient.delete<ApiEnvelope<{ id: string; deleted: boolean }>>(`/plans/${id}`)
+    return data.data
+  },
+}
+
+export const clientsApi = {
+  list: async (body: Record<string, unknown> = { page: 1, limit: 50 }) => {
+    const { data } = await apiClient.post<ApiEnvelope<ClientItem[]>>('/clients/list', body)
+    return data
+  },
+  detail: async (id: string) => {
+    const { data } = await apiClient.get<ApiEnvelope<ClientItem>>(`/clients/${id}`)
+    return data.data
+  },
+  create: async (body: Record<string, unknown>) => {
+    const { data } = await apiClient.post<ApiEnvelope<{ client: ClientItem; services: unknown[] }>>('/clients', body)
+    return data.data
+  },
+  update: async (id: string, body: Record<string, unknown>) => {
+    const { data } = await apiClient.patch<ApiEnvelope<ClientItem>>(`/clients/${id}`, body)
+    return data.data
+  },
+  updateStatus: async (id: string, body: { status: 'active' | 'suspended'; reason?: string }) => {
+    const { data } = await apiClient.patch<ApiEnvelope<ClientItem>>(`/clients/${id}/status`, body)
+    return data.data
+  },
+  attachService: async (id: string, body: Record<string, unknown>) => {
+    const { data } = await apiClient.post<ApiEnvelope<TenantServiceConfig & { job_id: string }>>(`/clients/${id}/services`, body)
+    return data.data
+  },
+  updateServiceStatus: async (clientId: string, serviceId: string, body: { status: 'active' | 'suspended'; reason?: string }) => {
+    const { data } = await apiClient.patch(`/clients/${clientId}/services/${serviceId}/status`, body)
+    return data.data
+  },
+  rotatePassword: async (clientId: string, serviceId: string) => {
+    const { data } = await apiClient.post(`/clients/${clientId}/services/${serviceId}/rotate-db-password`)
+    return data.data
+  },
+  repairPermissions: async (clientId: string, serviceId: string) => {
+    const { data } = await apiClient.post(`/clients/${clientId}/services/${serviceId}/repair-permissions`)
+    return data.data
+  },
+  moveTenant: async (clientId: string, serviceId: string, body: { target_cluster_id: string; confirm_client_code: string }) => {
+    const { data } = await apiClient.post(`/clients/${clientId}/services/${serviceId}/move`, body)
+    return data.data
+  },
+  revealSystemUser: async (clientId: string, serviceId: string) => {
+    const { data } = await apiClient.post<ApiEnvelope<{ username: string; password: string; client_code: string; service_code: string }>>(`/clients/${clientId}/services/${serviceId}/reveal-system-user`)
+    return data.data
+  },
+  resetSystemUser: async (clientId: string, serviceId: string) => {
+    const { data } = await apiClient.post(`/clients/${clientId}/services/${serviceId}/reset-system-user`)
+    return data.data
+  },
+  deprovision: async (clientId: string, serviceId: string, body: { confirm_client_code: string; backup: boolean }) => {
+    const { data } = await apiClient.post(`/clients/${clientId}/services/${serviceId}/deprovision`, body)
+    return data.data
+  },
+}
+
+export const provisioningApi = {
+  list: async (body: Record<string, unknown> = { page: 1, limit: 30 }) => {
+    const { data } = await apiClient.post<ApiEnvelope<ProvisioningJob[]>>('/provisioning-jobs/list', body)
+    return data
+  },
+  detail: async (id: string) => {
+    const { data } = await apiClient.get<ApiEnvelope<ProvisioningJob>>(`/provisioning-jobs/${id}`)
+    return data.data
+  },
+  retry: async (id: string) => {
+    const { data } = await apiClient.post(`/provisioning-jobs/${id}/retry`)
+    return data.data
+  },
+  cleanupAndRerun: async (id: string) => {
+    const { data } = await apiClient.post(`/provisioning-jobs/${id}/cleanup-and-rerun`)
+    return data.data
+  },
+}
+
+export const migrationsApi = {
+  status: async (params?: { service_id?: string; service_code?: string }) => {
+    const { data } = await apiClient.get<ApiEnvelope<{ services?: Array<{ service: { id: string; code: string; name: string }; service_api: { latest_version?: string; error?: unknown }; tenants_by_schema_version: Array<{ schema_version: string | null; tenants: number }> }> }>>('/migrations/status', { params })
+    return data.data
+  },
+  rollouts: async (body: Record<string, unknown> = { page: 1, limit: 20 }) => {
+    const { data } = await apiClient.post<ApiEnvelope<MigrationRollout[]>>('/migrations/rollouts', body)
+    return data
+  },
+  rollout: async (body: { service_code?: string; service_id?: string; target?: string }) => {
+    const { data } = await apiClient.post('/migrations/rollout', body)
+    return data.data
+  },
+  retryFailed: async (id: string) => {
+    const { data } = await apiClient.post(`/migrations/rollouts/${id}/retry-failed`)
+    return data.data
+  },
+}
+
+export const adminUsersApi = {
+  list: async (body: Record<string, unknown> = { page: 1, limit: 50 }) => {
+    const { data } = await apiClient.post<ApiEnvelope<AdminUser[]>>('/admin-users/list', body)
+    return data
+  },
+  create: async (body: { email: string; name: string; password: string; role: string }) => {
+    const { data } = await apiClient.post<ApiEnvelope<AdminUser>>('/admin-users', body)
+    return data.data
+  },
+  update: async (id: string, body: Record<string, unknown>) => {
+    const { data } = await apiClient.patch<ApiEnvelope<AdminUser>>(`/admin-users/${id}`, body)
+    return data.data
+  },
+  remove: async (id: string) => {
+    const { data } = await apiClient.delete<ApiEnvelope<{ id: string; deleted: boolean }>>(`/admin-users/${id}`)
+    return data.data
+  },
+}

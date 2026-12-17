@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id" class="dark" data-glass="subtle" data-backdrop="alpine" data-accent="blue">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>api-saas — Multi-Service Control Plane</title>
+    <meta
+      name="description"
+      content="Multi-Service & Multi-DB SaaS Control Plane powered by Vitra Liquid Glass design system."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('ui-saas-theme') || 'dark';
+          var isDark =
+            stored === 'dark' ||
+            (stored === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', isDark);
+          var glass = localStorage.getItem('ui-saas-glass-intensity') || 'subtle';
+          document.documentElement.setAttribute('data-glass', glass);
+          var backdrop = localStorage.getItem('ui-saas-backdrop') || 'alpine';
+          document.documentElement.setAttribute('data-backdrop', backdrop);
+          var accent = localStorage.getItem('ui-saas-accent') || 'blue';
+          document.documentElement.setAttribute('data-accent', accent);
+          var density = localStorage.getItem('ui-saas-density') || 'comfortable';
+          document.documentElement.setAttribute('data-density', density);
+          var locale = localStorage.getItem('ui-saas-locale') || 'id';
+          document.documentElement.lang = locale;
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

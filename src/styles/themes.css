@@ -1,0 +1,385 @@
+:root {
+  --font-display: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+  --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Core Canvas & Neutrals — macOS Tahoe Daylight Liquid Glass */
+  --background: #dcecff;
+  --foreground: #091426;
+  --muted-foreground: #1e2f4a;
+  --subtle-foreground: #334766;
+
+  /* Brand & Semantic Accents */
+  --primary: #0066cc;
+  --primary-hover: #0055b0;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(255, 255, 255, 0.68);
+  --secondary-foreground: #0b182e;
+
+  /* Semantic Data States */
+  --success: #046c4e;
+  --success-surface: rgba(16, 185, 129, 0.22);
+  --success-border: rgba(5, 150, 105, 0.42);
+  --warning: #9a4708;
+  --warning-surface: rgba(245, 158, 11, 0.24);
+  --warning-border: rgba(217, 119, 6, 0.44);
+  --destructive: #c81e1e;
+  --destructive-surface: rgba(239, 68, 68, 0.20);
+  --destructive-border: rgba(220, 38, 38, 0.42);
+  --info: #035d90;
+  --info-surface: rgba(14, 165, 233, 0.22);
+  --info-border: rgba(2, 132, 199, 0.42);
+
+  /* Surface & Border Tokens */
+  --surface-solid: rgba(255, 255, 255, 0.94);
+  --surface-subtle: rgba(255, 255, 255, 0.62);
+  --surface-hover: rgba(255, 255, 255, 0.80);
+  --border-subtle: rgba(15, 23, 42, 0.12);
+  --border-strong: rgba(15, 23, 42, 0.22);
+  --ring: rgba(0, 113, 227, 0.4);
+
+  /* Apple Liquid Glass Optical Tokens — High-Clarity Daylight Frost */
+  --glass-blur-multiplier: 1;
+  --glass-sidebar-bg: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.80) 0%,
+    rgba(248, 252, 255, 0.68) 48%,
+    rgba(238, 247, 255, 0.76) 100%
+  );
+  --glass-header-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(246, 251, 255, 0.72) 100%
+  );
+  --glass-card-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.80) 0%,
+    rgba(248, 252, 255, 0.68) 55%,
+    rgba(240, 249, 255, 0.76) 100%
+  );
+  --glass-panel-bg: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(246, 251, 255, 0.78) 100%
+  );
+  --glass-overlay-bg: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(244, 249, 255, 0.90) 100%
+  );
+  --glass-input-bg: rgba(255, 255, 255, 0.74);
+
+  /* Fresnel Dual-Peak Optical Rim Highlight */
+  --glass-rim-gradient: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.42) 24%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(255, 255, 255, 0.44) 76%,
+    rgba(255, 255, 255, 0.88) 100%
+  );
+  --glass-rim-hover: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.58) 26%,
+    rgba(255, 255, 255, 0.24) 52%,
+    rgba(255, 255, 255, 0.6) 78%,
+    rgba(255, 255, 255, 0.96) 100%
+  );
+  --glass-outer-stroke: rgba(255, 255, 255, 0.55);
+  --glass-outer-ring: rgba(14, 42, 92, 0.08);
+  --glass-specular-top: rgba(255, 255, 255, 0.92);
+  --glass-specular-side: rgba(255, 255, 255, 0.55);
+  --glass-specular-bottom: rgba(255, 255, 255, 0.48);
+  --glass-sheen: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.08) 32%,
+    transparent 58%
+  );
+  --glass-shadow:
+    0 12px 36px rgba(15, 48, 114, 0.12),
+    0 2px 8px rgba(15, 23, 42, 0.05);
+  --glass-shadow-elevated:
+    0 22px 54px rgba(15, 48, 114, 0.18),
+    0 4px 14px rgba(15, 23, 42, 0.08);
+
+  /* Chart Palette */
+  --chart-1: #006be6;
+  --chart-2: #6366f1;
+  --chart-3: #059669;
+  --chart-4: #d97706;
+  --chart-grid: rgba(15, 23, 42, 0.12);
+  --chart-axis: #1e2f4a;
+}
+
+.dark {
+  /* Core Canvas & Neutrals — macOS Tahoe Midnight Control Center Glass */
+  --background: #061430;
+  --foreground: #f8fbff;
+  --muted-foreground: #c4d7f2;
+  --subtle-foreground: #8faad2;
+
+  /* Brand & Semantic Accents */
+  --primary: #1a8cff;
+  --primary-hover: #389eff;
+  --primary-foreground: #ffffff;
+  --secondary: rgba(255, 255, 255, 0.11);
+  --secondary-foreground: #f0f6ff;
+
+  /* Semantic Data States */
+  --success: #4ade80;
+  --success-surface: rgba(52, 211, 153, 0.18);
+  --success-border: rgba(74, 222, 128, 0.34);
+  --warning: #fcd34d;
+  --warning-surface: rgba(251, 191, 36, 0.18);
+  --warning-border: rgba(252, 211, 77, 0.34);
+  --destructive: #fca5a5;
+  --destructive-surface: rgba(248, 113, 113, 0.18);
+  --destructive-border: rgba(248, 113, 113, 0.34);
+  --info: #7dd3fc;
+  --info-surface: rgba(56, 189, 248, 0.18);
+  --info-border: rgba(125, 211, 252, 0.34);
+
+  /* Surface & Border Tokens */
+  --surface-solid: rgba(15, 31, 64, 0.88);
+  --surface-subtle: rgba(255, 255, 255, 0.08);
+  --surface-hover: rgba(255, 255, 255, 0.14);
+  --border-subtle: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --ring: rgba(96, 181, 255, 0.5);
+
+  /* Apple Liquid Glass Optical Tokens — Crystal Translucent Dark (Control Center Style) */
+  --glass-sidebar-bg: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(18, 42, 92, 0.24) 50%,
+    rgba(10, 24, 58, 0.32) 100%
+  );
+  --glass-header-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(18, 42, 92, 0.24) 100%
+  );
+  --glass-card-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(18, 44, 98, 0.24) 54%,
+    rgba(10, 26, 62, 0.3) 100%
+  );
+  --glass-panel-bg: linear-gradient(
+    155deg,
+    rgba(16, 36, 78, 0.44) 0%,
+    rgba(10, 22, 52, 0.48) 100%
+  );
+  --glass-overlay-bg: linear-gradient(
+    155deg,
+    rgba(18, 38, 82, 0.82) 0%,
+    rgba(10, 22, 50, 0.86) 100%
+  );
+  --glass-input-bg: rgba(255, 255, 255, 0.1);
+
+  /* Fresnel Dual-Peak Optical Rim Highlight — Crisp Luminous White Arcs */
+  --glass-rim-gradient: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.62) 0%,
+    rgba(255, 255, 255, 0.22) 24%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.24) 76%,
+    rgba(255, 255, 255, 0.5) 100%
+  );
+  --glass-rim-hover: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(255, 255, 255, 0.34) 26%,
+    rgba(255, 255, 255, 0.14) 52%,
+    rgba(255, 255, 255, 0.36) 78%,
+    rgba(255, 255, 255, 0.68) 100%
+  );
+  --glass-outer-stroke: rgba(255, 255, 255, 0.22);
+  --glass-outer-ring: rgba(0, 8, 24, 0.24);
+  --glass-specular-top: rgba(255, 255, 255, 0.42);
+  --glass-specular-side: rgba(255, 255, 255, 0.2);
+  --glass-specular-bottom: rgba(147, 217, 255, 0.24);
+  --glass-sheen: linear-gradient(
+    125deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(255, 255, 255, 0.04) 32%,
+    transparent 58%
+  );
+  --glass-shadow:
+    0 14px 40px rgba(2, 10, 32, 0.38),
+    0 2px 10px rgba(2, 10, 32, 0.24);
+  --glass-shadow-elevated:
+    0 24px 62px rgba(2, 10, 32, 0.56),
+    0 6px 18px rgba(2, 10, 32, 0.34);
+
+  /* Chart Palette */
+  --chart-1: #5cc8ff;
+  --chart-2: #a5b4fc;
+  --chart-3: #4ade80;
+  --chart-4: #fcd34d;
+  --chart-grid: rgba(255, 255, 255, 0.11);
+  --chart-axis: #c4d7f2;
+}
+
+/* Glass Refraction Preferences */
+:root[data-glass='subtle'] {
+  --glass-blur-multiplier: 0.6;
+  --glass-sidebar-bg: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.66) 0%,
+    rgba(248, 252, 255, 0.54) 55%,
+    rgba(238, 247, 255, 0.62) 100%
+  );
+  --glass-header-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.68) 0%,
+    rgba(248, 252, 255, 0.56) 100%
+  );
+  --glass-card-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.66) 0%,
+    rgba(248, 252, 255, 0.54) 55%,
+    rgba(240, 249, 255, 0.62) 100%
+  );
+  --glass-panel-bg: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.74) 0%,
+    rgba(246, 251, 255, 0.64) 100%
+  );
+}
+
+:root.dark[data-glass='subtle'] {
+  --glass-blur-multiplier: 0.45;
+  --glass-sidebar-bg: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(12, 26, 56, 0.14) 55%,
+    rgba(8, 18, 42, 0.2) 100%
+  );
+  --glass-header-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.11) 0%,
+    rgba(12, 26, 56, 0.14) 100%
+  );
+  --glass-card-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(12, 28, 60, 0.14) 55%,
+    rgba(8, 18, 42, 0.18) 100%
+  );
+  --glass-panel-bg: linear-gradient(
+    155deg,
+    rgba(12, 26, 56, 0.28) 0%,
+    rgba(8, 18, 40, 0.34) 100%
+  );
+}
+
+:root[data-glass='balanced'] {
+  --glass-blur-multiplier: 1;
+}
+
+:root[data-glass='frosted'] {
+  --glass-blur-multiplier: 1.55;
+  --glass-card-bg: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.90) 0%,
+    rgba(246, 251, 255, 0.82) 100%
+  );
+  --glass-sidebar-bg: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.90) 0%,
+    rgba(246, 251, 255, 0.82) 100%
+  );
+  --glass-panel-bg: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(246, 251, 255, 0.88) 100%
+  );
+}
+
+:root.dark[data-glass='frosted'] {
+  --glass-blur-multiplier: 1.55;
+  --glass-card-bg: linear-gradient(
+    145deg,
+    rgba(16, 28, 54, 0.64) 0%,
+    rgba(10, 18, 38, 0.56) 100%
+  );
+  --glass-sidebar-bg: linear-gradient(
+    155deg,
+    rgba(16, 28, 54, 0.66) 0%,
+    rgba(10, 18, 38, 0.58) 100%
+  );
+  --glass-panel-bg: linear-gradient(
+    155deg,
+    rgba(16, 28, 54, 0.74) 0%,
+    rgba(10, 18, 38, 0.68) 100%
+  );
+}
+
+/* Brand Accent Color Presets — Light & Dark Optical Tokens */
+:root[data-accent='emerald'] {
+  --primary: #059669;
+  --primary-hover: #047857;
+  --ring: rgba(5, 150, 105, 0.38);
+  --chart-1: #059669;
+}
+:root.dark[data-accent='emerald'] {
+  --primary: #10b981;
+  --primary-hover: #34d399;
+  --ring: rgba(52, 211, 153, 0.48);
+  --chart-1: #34d399;
+}
+
+:root[data-accent='indigo'] {
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --ring: rgba(79, 70, 229, 0.38);
+  --chart-1: #4f46e5;
+}
+:root.dark[data-accent='indigo'] {
+  --primary: #6366f1;
+  --primary-hover: #818cf8;
+  --ring: rgba(129, 140, 248, 0.48);
+  --chart-1: #818cf8;
+}
+
+:root[data-accent='violet'] {
+  --primary: #7c3aed;
+  --primary-hover: #6d28d9;
+  --ring: rgba(124, 58, 237, 0.38);
+  --chart-1: #7c3aed;
+}
+:root.dark[data-accent='violet'] {
+  --primary: #8b5cf6;
+  --primary-hover: #a78bfa;
+  --ring: rgba(167, 139, 250, 0.48);
+  --chart-1: #a78bfa;
+}
+
+:root[data-accent='amber'] {
+  --primary: #d97706;
+  --primary-hover: #b45309;
+  --ring: rgba(217, 119, 6, 0.38);
+  --chart-1: #d97706;
+}
+:root.dark[data-accent='amber'] {
+  --primary: #f59e0b;
+  --primary-hover: #fbbf24;
+  --ring: rgba(251, 191, 36, 0.48);
+  --chart-1: #fbbf24;
+}
+
+:root[data-accent='rose'] {
+  --primary: #e11d48;
+  --primary-hover: #be123c;
+  --ring: rgba(225, 29, 72, 0.38);
+  --chart-1: #e11d48;
+}
+:root.dark[data-accent='rose'] {
+  --primary: #f43f5e;
+  --primary-hover: #fb7185;
+  --ring: rgba(251, 113, 133, 0.48);
+  --chart-1: #fb7185;
+}

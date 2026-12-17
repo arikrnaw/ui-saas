@@ -1,0 +1,310 @@
+/* Apple Liquid Glass Optical Material System — macOS Tahoe / Control Center */
+
+.liquid-canvas {
+  background-color: var(--background);
+  position: relative;
+}
+
+/* Minimal Frost Backdrop Fallback (Tahoe & Prism use sculptural SVG wave layer) */
+:root[data-backdrop='minimal'] .liquid-canvas {
+  background-image:
+    radial-gradient(ellipse 75% 50% at 15% -10%, rgba(0, 113, 227, 0.1), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 88% 4%, rgba(99, 102, 241, 0.08), transparent 58%),
+    linear-gradient(180deg, #eff3f9 0%, #e6edf7 100%);
+}
+
+:root.dark[data-backdrop='minimal'] .liquid-canvas {
+  background-image:
+    radial-gradient(ellipse 75% 50% at 14% -8%, rgba(59, 158, 255, 0.14), transparent 58%),
+    radial-gradient(ellipse 60% 45% at 86% 6%, rgba(99, 102, 241, 0.1), transparent 56%),
+    linear-gradient(180deg, #090d16 0%, #0d1322 100%);
+}
+
+/* Shared Fresnel Specular Rim Bevel (True Curved-Glass Light Catch) */
+@layer components {
+  .glass-sidebar,
+  .glass-header,
+  .glass-card,
+  .glass-panel,
+  .glass-button-surface {
+    position: relative;
+  }
+}
+
+.glass-sidebar::before,
+.glass-header::before,
+.glass-card::before,
+.glass-panel::before,
+.glass-overlay::before,
+.glass-button-surface::before,
+.glass-nav-active::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.25px;
+  background: var(--glass-rim-gradient);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  transition: background 180ms ease;
+}
+
+/* Subtle diagonal optical lens sheen on primary glass surfaces */
+.glass-sidebar::after,
+.glass-header::after,
+.glass-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--glass-sheen);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Ensure direct interactive children sit above sheen pseudo-layer */
+.glass-sidebar > *,
+.glass-header > *,
+.glass-card > * {
+  position: relative;
+  z-index: 3;
+}
+
+/* Tier 1: Floating Liquid Glass Sidebar Rail */
+.glass-sidebar {
+  background: var(--glass-sidebar-bg);
+  backdrop-filter: blur(calc(24px * var(--glass-blur-multiplier))) saturate(215%) brightness(1.05);
+  -webkit-backdrop-filter: blur(calc(24px * var(--glass-blur-multiplier))) saturate(215%) brightness(1.05);
+  box-shadow:
+    var(--glass-shadow-elevated),
+    0 0 0 0.5px var(--glass-outer-ring),
+    inset 0 1px 1px var(--glass-specular-top),
+    inset 1px 0 1px var(--glass-specular-side),
+    inset 0 -1px 2px var(--glass-specular-bottom);
+}
+
+/* Tier 2: Floating Top Navigation Capsule */
+.glass-header {
+  background: var(--glass-header-bg);
+  backdrop-filter: blur(calc(22px * var(--glass-blur-multiplier))) saturate(215%) brightness(1.06);
+  -webkit-backdrop-filter: blur(calc(22px * var(--glass-blur-multiplier))) saturate(215%) brightness(1.06);
+  box-shadow:
+    var(--glass-shadow),
+    0 0 0 0.5px var(--glass-outer-ring),
+    inset 0 1px 1px var(--glass-specular-top),
+    inset 1px 0 1px var(--glass-specular-side),
+    inset 0 -1px 2px var(--glass-specular-bottom);
+}
+
+/* Tier 3: Interactive Liquid Glass Cards */
+.glass-card {
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(calc(20px * var(--glass-blur-multiplier))) saturate(210%) brightness(1.05);
+  -webkit-backdrop-filter: blur(calc(20px * var(--glass-blur-multiplier))) saturate(210%) brightness(1.05);
+  box-shadow:
+    var(--glass-shadow),
+    0 0 0 0.5px var(--glass-outer-ring),
+    inset 0 1px 1px var(--glass-specular-top),
+    inset 1px 0 1px var(--glass-specular-side),
+    inset 0 -1px 2px var(--glass-specular-bottom);
+}
+
+.glass-card-interactive {
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    var(--glass-shadow-elevated),
+    0 0 0 0.5px var(--glass-outer-ring),
+    inset 0 1.5px 1.5px var(--glass-specular-top),
+    inset 1px 0 1px var(--glass-specular-side),
+    inset 0 -1px 2px var(--glass-specular-bottom);
+}
+
+.glass-card-interactive:hover::before {
+  background: var(--glass-rim-hover);
+}
+
+/* Tier 4: High-Clarity Data Panels & Tables */
+.glass-panel {
+  background: var(--glass-panel-bg);
+  backdrop-filter: blur(calc(18px * var(--glass-blur-multiplier))) saturate(195%) brightness(1.04);
+  -webkit-backdrop-filter: blur(calc(18px * var(--glass-blur-multiplier))) saturate(195%) brightness(1.04);
+  box-shadow:
+    var(--glass-shadow),
+    0 0 0 0.5px var(--glass-outer-ring),
+    inset 0 1px 1px var(--glass-specular-top),
+    inset 0 -1px 1.5px var(--glass-specular-bottom);
+}
+
+/* Tier 5: Floating Dialogs, Dropdowns, Popovers, Tooltips */
+.glass-overlay {
+  background: var(--glass-overlay-bg);
+  backdrop-filter: blur(calc(30px * var(--glass-blur-multiplier))) saturate(220%) brightness(1.04);
+  -webkit-backdrop-filter: blur(calc(30px * var(--glass-blur-multiplier))) saturate(220%) brightness(1.04);
+  box-shadow:
+    var(--glass-shadow-elevated),
+    0 0 0 0.5px var(--glass-outer-ring),
+    inset 0 1.5px 1px var(--glass-specular-top),
+    inset 1px 0 1px var(--glass-specular-side);
+}
+
+/* Crystal Frosted Form Inputs */
+.glass-input {
+  background: var(--glass-input-bg);
+  backdrop-filter: blur(14px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(180%);
+  border: 1px solid var(--glass-outer-stroke);
+  box-shadow:
+    inset 0 1px 2px rgba(15, 23, 42, 0.06),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.35);
+  color: var(--foreground);
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background-color 160ms ease;
+}
+
+.dark .glass-input {
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.glass-input:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.glass-input:focus,
+.glass-input:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+/* Tactile Crystal Glass Capsule Button */
+.glass-button-surface {
+  background: var(--glass-card-bg);
+  backdrop-filter: blur(16px) saturate(210%) brightness(1.06);
+  -webkit-backdrop-filter: blur(16px) saturate(210%) brightness(1.06);
+  box-shadow:
+    0 4px 14px rgba(12, 34, 82, 0.1),
+    0 0 0 0.5px var(--glass-outer-ring),
+    inset 0 1px 1px var(--glass-specular-top);
+  transition:
+    background-color 150ms ease,
+    transform 120ms ease,
+    box-shadow 150ms ease;
+}
+
+.glass-button-surface:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 6px 20px rgba(12, 34, 82, 0.14),
+    inset 0 1px 1px var(--glass-specular-top);
+}
+
+.glass-button-surface:hover:not(:disabled)::before {
+  background: var(--glass-rim-hover);
+}
+
+.dark .glass-button-surface:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Primary Apple Liquid Glass CTA Button */
+.glass-button-primary {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--primary) 82%, #ffffff 18%) 0%,
+    var(--primary) 100%
+  );
+  color: var(--primary-foreground);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow:
+    0 8px 24px color-mix(in srgb, var(--primary) 38%, transparent),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.52),
+    inset 0 -1px 1px rgba(0, 32, 92, 0.22);
+  transition:
+    filter 150ms ease,
+    transform 120ms ease,
+    box-shadow 150ms ease;
+}
+
+.glass-button-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow:
+    0 10px 28px color-mix(in srgb, var(--primary) 46%, transparent),
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.62);
+}
+
+/* Active Sidebar Liquid Glass Capsule (Control Center Luminous Pill) */
+.glass-nav-active {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(255, 255, 255, 0.62) 100%
+  );
+  color: var(--primary);
+  box-shadow:
+    0 6px 18px rgba(12, 48, 128, 0.12),
+    inset 0 1px 1px rgba(255, 255, 255, 0.96);
+}
+
+.dark .glass-nav-active {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(102, 184, 255, 0.16) 100%
+  );
+  color: #ffffff;
+  box-shadow:
+    0 6px 20px rgba(8, 24, 68, 0.34),
+    inset 0 1px 1px rgba(255, 255, 255, 0.48);
+}
+
+/* Control Center Luminous Circular Medallion (Wi-Fi / Bluetooth style) */
+.glass-medallion {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(242, 248, 255, 0.78) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 6px 18px rgba(10, 44, 114, 0.12),
+    inset 0 1.5px 1px rgba(255, 255, 255, 1);
+}
+
+.dark .glass-medallion {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.95) 0%,
+    rgba(232, 244, 255, 0.86) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 6px 20px rgba(4, 18, 54, 0.34),
+    inset 0 1.5px 1px rgba(255, 255, 255, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-card-interactive,
+  .glass-button-surface,
+  .glass-button-primary {
+    transition: none !important;
+    transform: none !important;
+  }
+}

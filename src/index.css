@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@import "./styles/themes.css";
+@import "./styles/glass.css";
+@import "./styles/globals.css";
