@@ -438,6 +438,15 @@ export interface BackupConfigData {
     redirect_uri: string
     suggested_redirect_uri: string
   }
+  whatsapp: {
+    enabled: boolean
+    waha_url: string
+    effective_waha_url: string
+    has_api_key: boolean
+    session: string
+    target_chat_id: string
+    ready: boolean
+  }
   available_databases: BackupAvailableDatabase[]
   stats: {
     success_count: number
@@ -486,6 +495,11 @@ export const backupsApi = {
     gdrive_client_id?: string | null
     gdrive_client_secret?: string | null
     gdrive_redirect_uri?: string | null
+    wa_notify_enabled?: boolean
+    wa_waha_url?: string | null
+    wa_waha_api_key?: string | null
+    wa_waha_session?: string | null
+    wa_target_chat_id?: string | null
   }) => {
     const { data } = await apiClient.patch<ApiEnvelope<BackupConfigData>>('/backups/config', body)
     return data.data
@@ -499,6 +513,14 @@ export const backupsApi = {
   },
   disconnectGoogle: async () => {
     const { data } = await apiClient.post<ApiEnvelope<BackupConfigData>>('/backups/google/disconnect')
+    return data.data
+  },
+  testWhatsapp: async () => {
+    const { data } = await apiClient.post<ApiEnvelope<{
+      sent: boolean
+      chat_id: string
+      session: string
+    }>>('/backups/whatsapp/test')
     return data.data
   },
   triggerRun: async (database?: string) => {

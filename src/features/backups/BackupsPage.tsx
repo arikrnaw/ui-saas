@@ -14,10 +14,12 @@ import {
   HardDrive,
   HelpCircle,
   Loader2,
+  MessageCircle,
   Play,
   Plus,
   RefreshCw,
   Save,
+  Send,
   Trash2,
   Unlink,
   XCircle,
@@ -113,6 +115,13 @@ export function BackupsPage() {
   const [folderName, setFolderName] = useState('VPS Backups')
   const [redirectUri, setRedirectUri] = useState('')
 
+  // WhatsApp (WAHA) notification form state
+  const [waEnabled, setWaEnabled] = useState(false)
+  const [waUrl, setWaUrl] = useState('')
+  const [waApiKey, setWaApiKey] = useState('')
+  const [waSession, setWaSession] = useState('default')
+  const [waTargetChatId, setWaTargetChatId] = useState('')
+
   // Handle redirect callback toast from Google OAuth
   useEffect(() => {
     const gdriveStatus = searchParams.get('gdrive')
@@ -160,6 +169,10 @@ export function BackupsPage() {
     setClientId(cfg.gdrive.client_id || '')
     setFolderName(cfg.gdrive.folder_name || 'VPS Backups')
     setRedirectUri(cfg.gdrive.redirect_uri || '')
+    setWaEnabled(Boolean(cfg.whatsapp?.enabled))
+    setWaUrl(cfg.whatsapp?.waha_url || '')
+    setWaSession(cfg.whatsapp?.session || 'default')
+    setWaTargetChatId(cfg.whatsapp?.target_chat_id || '')
   }, [configQuery.data])
 
   const saveScheduleMut = useMutation({
@@ -245,6 +258,42 @@ export function BackupsPage() {
           : 'Riwayat backup dihapus.',
       )
       queryClient.invalidateQueries({ queryKey: ['backups'] })
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  })
+
+  const saveWaMut = useMutation({
+    mutationFn: () =>
+      backupsApi.updateConfig({
+        wa_notify_enabled: waEnabled,
+        wa_waha_url: waUrl.trim() || null,
+        ...(waApiKey.trim() ? { wa_waha_api_key: waApiKey.trim() } : {}),
+        wa_waha_session: waSession.trim() || 'default',
+        wa_target_chat_id: waTargetChatId.trim() || null,
+      }),
+    onSuccess: () => {
+      setWaApiKey('')
+      toast.success('Pengaturan notifikasi WhatsApp disimpan.')
+      queryClient.invalidateQueries({ queryKey: ['backups', 'config'] })
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  })
+
+  const testWaMut = useMutation({
+    mutationFn: async () => {
+      await backupsApi.updateConfig({
+        wa_notify_enabled: waEnabled,
+        wa_waha_url: waUrl.trim() || null,
+        ...(waApiKey.trim() ? { wa_waha_api_key: waApiKey.trim() } : {}),
+        wa_waha_session: waSession.trim() || 'default',
+        wa_target_chat_id: waTargetChatId.trim() || null,
+      })
+      setWaApiKey('')
+      return backupsApi.testWhatsapp()
+    },
+    onSuccess: (res) => {
+      toast.success(`Pesan tes WA terkirim ke ${res.chat_id}!`)
+      queryClient.invalidateQueries({ queryKey: ['backups', 'config'] })
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   })
@@ -819,6 +868,123 @@ export function BackupsPage() {
           )}
         </GlassCard>
       </div>
+
+      {/* Card 2.5: WhatsApp Notification via WAHA */}
+      <GlassCard className="p-5 space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--foreground)]">
+              <MessageCircle className="h-4.5 w-4.5 text-emerald-500" />
+              Notifikasi WhatsApp (WAHA)
+              {cfg?.whatsapp?.enabled && cfg?.whatsapp?.ready && (
+                <GlassBadge tone="success">Aktif</GlassBadge>
+              )}
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
+              Kirim laporan otomatis ke WhatsApp setiap backup selesai atau gagal (lengkap ukuran file, durasi, &amp; link Google Drive).
+            </p>
+          </div>
+          <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              checked={waEnabled}
+              onChange={(e) => setWaEnabled(e.target.checked)}
+              disabled={!canWrite}
+              className="h-4 w-4 rounded accent-[var(--accent)]"
+            />
+            <span className="text-xs font-semibold text-[var(--foreground)]">
+              {waEnabled ? 'Aktif' : 'Nonaktif'}
+            </span>
+          </label>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-[var(--foreground)]">
+              WAHA URL
+            </label>
+            <GlassInput
+              value={waUrl}
+              onChange={(e) => setWaUrl(e.target.value)}
+              placeholder="http://waha-money-tracking:3000"
+              disabled={!canWrite}
+              className="font-mono text-xs"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-[var(--foreground)]">
+              WAHA API Key
+              {cfg?.whatsapp?.has_api_key && (
+                <span className="ml-1.5 text-[11px] font-normal text-emerald-600 dark:text-emerald-400">
+                  (Tersimpan)
+                </span>
+              )}
+            </label>
+            <GlassInput
+              type="password"
+              value={waApiKey}
+              onChange={(e) => setWaApiKey(e.target.value)}
+              placeholder={cfg?.whatsapp?.has_api_key ? 'Kosongkan jika tidak diubah' : 'Isi WAHA_API_KEY'}
+              disabled={!canWrite}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-[var(--foreground)]">
+              Session WAHA
+            </label>
+            <GlassInput
+              value={waSession}
+              onChange={(e) => setWaSession(e.target.value)}
+              placeholder="default"
+              disabled={!canWrite}
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-[var(--foreground)]">
+              Nomor WA / ID Grup Tujuan
+            </label>
+            <GlassInput
+              value={waTargetChatId}
+              onChange={(e) => setWaTargetChatId(e.target.value)}
+              placeholder="082335530022 atau 120363...@g.us"
+              disabled={!canWrite}
+            />
+          </div>
+        </div>
+
+        {canWrite && (
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <GlassButton
+              variant="primary"
+              size="sm"
+              disabled={saveWaMut.isPending}
+              onClick={() => saveWaMut.mutate()}
+            >
+              <Save className="h-4 w-4" />
+              {saveWaMut.isPending ? 'Menyimpan...' : 'Simpan Pengaturan WA'}
+            </GlassButton>
+            <GlassButton
+              variant="glass"
+              size="sm"
+              disabled={testWaMut.isPending || (!waUrl.trim() && !cfg?.whatsapp?.effective_waha_url) || !waTargetChatId.trim()}
+              onClick={() => testWaMut.mutate()}
+            >
+              {testWaMut.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Send className="h-4 w-4" />
+              )}
+              Kirim Pesan Tes WA
+            </GlassButton>
+            <span className="text-[11px] text-[var(--muted-foreground)]">
+              Tip: Di VPS Docker pakai <code>http://waha-money-tracking:3000</code> (satu network <code>infra_net</code>).
+            </span>
+          </div>
+        )}
+      </GlassCard>
 
       {/* Card 3: Backup History */}
       <GlassCard className="p-5 space-y-4">
