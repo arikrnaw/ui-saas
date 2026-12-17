@@ -556,8 +556,8 @@ export function BackupsPage() {
               </GlassButton>
             </div>
             {!redirectUri && effectiveRedirectUri && (
-              <p className="text-[11px] text-[var(--muted-foreground)]">
-                Otomatis terdeteksi: <code className="select-all">{effectiveRedirectUri}</code>
+              <p className="text-[11px] text-[var(--muted-foreground)] break-all">
+                Otomatis terdeteksi: <code className="select-all break-all">{effectiveRedirectUri}</code>
               </p>
             )}
           </div>

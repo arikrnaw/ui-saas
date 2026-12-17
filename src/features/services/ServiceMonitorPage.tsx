@@ -568,13 +568,13 @@ export function ServiceMonitorPage() {
                     {live.presence.users.map((u) => (
                       <div
                         key={u.user_id}
-                        className="flex items-center gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs"
+                        className="flex w-full min-w-0 max-w-full items-start gap-2.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-subtle)] px-3 py-2 text-xs sm:w-auto sm:max-w-[420px] sm:items-center"
                       >
-                        <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--success)]" />
-                        <div className="min-w-0">
+                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--success)] sm:mt-0" />
+                        <div className="min-w-0 flex-1">
                           <p className="font-semibold text-[var(--foreground)] truncate">{u.full_name}</p>
-                          <p className="text-[10px] text-[var(--muted-foreground)] truncate">
-                            {u.email} · {u.devices.join(', ')} ({u.tabs} tab) · {u.ip}
+                          <p className="text-[11px] text-[var(--muted-foreground)] break-words">
+                            <span className="break-all">{u.email}</span> · {u.devices.join(', ')} ({u.tabs} tab) · {u.ip}
                           </p>
                         </div>
                       </div>

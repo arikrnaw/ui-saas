@@ -13,7 +13,7 @@ export const GlassCard = React.forwardRef<HTMLDivElement, GlassCardProps>(
     <div
       ref={ref}
       className={cn(
-        'glass-card rounded-[24px]',
+        'glass-card min-w-0 max-w-full overflow-x-clip rounded-[24px]',
         interactive && 'glass-card-interactive',
         padding === 'sm' && 'p-4',
         padding === 'md' && 'p-5',
@@ -35,7 +35,7 @@ export const GlassPanel = React.forwardRef<HTMLDivElement, GlassPanelProps>(
     <div
       ref={ref}
       className={cn(
-        'glass-panel rounded-[24px]',
+        'glass-panel min-w-0 max-w-full overflow-x-clip rounded-[24px]',
         padding === 'sm' && 'p-4',
         padding === 'md' && 'p-5',
         padding === 'lg' && 'p-6',
