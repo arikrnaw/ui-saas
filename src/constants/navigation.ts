@@ -2,6 +2,7 @@ import {
   Activity,
   Boxes,
   Building2,
+  CloudUpload,
   Database,
   GitBranch,
   LayoutDashboard,
@@ -101,6 +102,14 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         description: 'Status versi schema dan rollout migrasi database',
         descriptionKey: 'nav.migrations.desc',
       },
+      {
+        label: 'Backup & Drive',
+        labelKey: 'nav.backups',
+        path: '/backups',
+        icon: CloudUpload,
+        description: 'Backup mingguan otomatis PostgreSQL ke Google Drive',
+        descriptionKey: 'nav.backups.desc',
+      },
     ],
   },
   {
@@ -141,6 +150,7 @@ export const ROUTE_BREADCRUMBS: Record<
   '/plans': { groupKey: 'nav.group.controlPlane', labelKey: 'nav.plans' },
   '/provisioning-jobs': { groupKey: 'nav.group.operations', labelKey: 'nav.provisioning' },
   '/migrations': { groupKey: 'nav.group.operations', labelKey: 'nav.migrations' },
+  '/backups': { groupKey: 'nav.group.operations', labelKey: 'nav.backups' },
   '/admin-users': { groupKey: 'nav.group.administration', labelKey: 'nav.adminUsers' },
   '/settings': { groupKey: 'nav.group.administration', labelKey: 'nav.settings' },
 }

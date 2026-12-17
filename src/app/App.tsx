@@ -18,6 +18,7 @@ import { ClustersPage } from '@/features/clusters/ClustersPage'
 import { PlansPage } from '@/features/plans/PlansPage'
 import { ProvisioningJobsPage } from '@/features/provisioning/ProvisioningJobsPage'
 import { MigrationsPage } from '@/features/migrations/MigrationsPage'
+import { BackupsPage } from '@/features/backups/BackupsPage'
 import { AdminUsersPage } from '@/features/admin-users/AdminUsersPage'
 import { SettingsPage } from '@/features/settings/SettingsPage'
 
@@ -86,6 +87,7 @@ export function App() {
                   <Route path="plans" element={<PlansPage />} />
                   <Route path="provisioning-jobs" element={<ProvisioningJobsPage />} />
                   <Route path="migrations" element={<MigrationsPage />} />
+                  <Route path="backups" element={<BackupsPage />} />
                   <Route path="admin-users" element={<AdminUsersPage />} />
                   <Route path="settings" element={<SettingsPage />} />
                 </Route>

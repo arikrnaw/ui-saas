@@ -402,3 +402,118 @@ export const adminUsersApi = {
     return data.data
   },
 }
+
+export interface BackupAvailableDatabase {
+  name: string
+  size_pretty: string
+  size_bytes: number
+}
+
+export interface BackupConfigData {
+  enabled: boolean
+  schedule_day: number
+  schedule_hour: number
+  schedule_minute: number
+  timezone: string
+  schedule_label: string | null
+  databases: string[]
+  retention_count: number
+  last_run_at: string | null
+  last_scheduled_key: string | null
+  is_running: boolean
+  gdrive: {
+    connected: boolean
+    email: string | null
+    folder_id: string | null
+    folder_name: string
+    folder_url: string | null
+    client_id: string
+    has_client_secret: boolean
+    using_env_credentials: boolean
+    oauth_ready: boolean
+    redirect_uri: string
+    suggested_redirect_uri: string
+  }
+  available_databases: BackupAvailableDatabase[]
+  stats: {
+    success_count: number
+    failed_count: number
+    running_count: number
+    total_bytes: number
+  }
+}
+
+export interface BackupRunItem {
+  id: string
+  batch_id: string
+  database_name: string
+  trigger_type: 'manual' | 'scheduled'
+  triggered_by: string | null
+  triggered_by_email: string | null
+  triggered_by_name: string | null
+  status: 'running' | 'success' | 'failed'
+  file_name: string | null
+  file_size_bytes: number | null
+  drive_file_id: string | null
+  drive_web_url: string | null
+  pruned_count: number
+  error_message: string | null
+  started_at: string
+  finished_at: string | null
+  duration_ms: number | null
+}
+
+export const backupsApi = {
+  getConfig: async () => {
+    const { data } = await apiClient.get<ApiEnvelope<BackupConfigData>>('/backups/config')
+    return data.data
+  },
+  updateConfig: async (body: {
+    enabled?: boolean
+    schedule_day?: number
+    schedule_hour?: number
+    schedule_minute?: number
+    databases?: string[]
+    retention_count?: number
+    gdrive_folder_name?: string
+    gdrive_folder_id?: string | null
+    gdrive_client_id?: string | null
+    gdrive_client_secret?: string | null
+    gdrive_redirect_uri?: string | null
+  }) => {
+    const { data } = await apiClient.patch<ApiEnvelope<BackupConfigData>>('/backups/config', body)
+    return data.data
+  },
+  getGoogleAuthUrl: async (returnTo: string) => {
+    const { data } = await apiClient.get<ApiEnvelope<{ auth_url: string; redirect_uri: string }>>(
+      '/backups/google/auth-url',
+      { params: { return_to: returnTo } },
+    )
+    return data.data
+  },
+  disconnectGoogle: async () => {
+    const { data } = await apiClient.post<ApiEnvelope<BackupConfigData>>('/backups/google/disconnect')
+    return data.data
+  },
+  triggerRun: async (database?: string) => {
+    const { data } = await apiClient.post<ApiEnvelope<{
+      batch_id: string
+      databases: string[]
+      status: string
+      message: string
+    }>>('/backups/run', database ? { database } : {})
+    return data.data
+  },
+  listRuns: async (params?: { page?: number; limit?: number; database?: string; status?: string }) => {
+    const { data } = await apiClient.get<ApiEnvelope<BackupRunItem[]>>('/backups/runs', { params })
+    return data
+  },
+  deleteRun: async (id: string, deleteFromDrive = false) => {
+    const { data } = await apiClient.delete<ApiEnvelope<{
+      id: string
+      deleted: boolean
+      deleted_from_drive: boolean
+    }>>(`/backups/runs/${id}`, { params: { delete_from_drive: deleteFromDrive } })
+    return data.data
+  },
+}
