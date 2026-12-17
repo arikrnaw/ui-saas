@@ -1,0 +1,12 @@
+services:
+  ui:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:9061/api/v1}
+        VITE_APP_NAME: ${VITE_APP_NAME:-api-saas Control Plane}
+    container_name: ${UI_CONTAINER_NAME:-ui-saas}
+    ports:
+      - "${UI_HOST_PORT:-5175}:80"
+    restart: unless-stopped
