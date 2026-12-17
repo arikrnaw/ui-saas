@@ -409,9 +409,13 @@ export interface BackupAvailableDatabase {
   size_bytes: number
 }
 
+export type BackupFrequency = 'daily' | 'weekly' | 'monthly'
+
 export interface BackupConfigData {
   enabled: boolean
+  schedule_frequency: BackupFrequency
   schedule_day: number
+  schedule_day_of_month: number
   schedule_hour: number
   schedule_minute: number
   timezone: string
@@ -470,7 +474,9 @@ export const backupsApi = {
   },
   updateConfig: async (body: {
     enabled?: boolean
+    schedule_frequency?: BackupFrequency
     schedule_day?: number
+    schedule_day_of_month?: number
     schedule_hour?: number
     schedule_minute?: number
     databases?: string[]

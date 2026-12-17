@@ -23,7 +23,7 @@ import {
   XCircle,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { backupsApi, type BackupRunItem } from '@/services/api'
+import { backupsApi, type BackupFrequency, type BackupRunItem } from '@/services/api'
 import { getErrorMessage } from '@/lib/axios'
 import { useAuthStore } from '@/stores/auth.store'
 import { PageHeader } from '@/components/shared/page-header'
@@ -39,6 +39,12 @@ const DAYS_ID = [
   { value: 4, label: 'Kamis' },
   { value: 5, label: 'Jumat' },
   { value: 6, label: 'Sabtu' },
+]
+
+const FREQUENCIES: Array<{ value: BackupFrequency; label: string; desc: string }> = [
+  { value: 'daily', label: 'Harian', desc: 'Setiap hari' },
+  { value: 'weekly', label: 'Mingguan', desc: 'Pilih hari' },
+  { value: 'monthly', label: 'Bulanan', desc: 'Pilih tgl 1–28' },
 ]
 
 function formatBytes(bytes: number | null | undefined): string {
@@ -93,7 +99,9 @@ export function BackupsPage() {
 
   // Schedule & DB form state
   const [enabled, setEnabled] = useState(false)
+  const [scheduleFrequency, setScheduleFrequency] = useState<BackupFrequency>('weekly')
   const [scheduleDay, setScheduleDay] = useState(0)
+  const [scheduleDayOfMonth, setScheduleDayOfMonth] = useState(1)
   const [scheduleHour, setScheduleHour] = useState(2)
   const [scheduleMinute, setScheduleMinute] = useState(0)
   const [retentionCount, setRetentionCount] = useState(8)
@@ -142,7 +150,9 @@ export function BackupsPage() {
     const cfg = configQuery.data
     if (!cfg) return
     setEnabled(cfg.enabled)
+    setScheduleFrequency(cfg.schedule_frequency || 'weekly')
     setScheduleDay(cfg.schedule_day)
+    setScheduleDayOfMonth(cfg.schedule_day_of_month || 1)
     setScheduleHour(cfg.schedule_hour)
     setScheduleMinute(cfg.schedule_minute)
     setRetentionCount(cfg.retention_count)
@@ -156,14 +166,16 @@ export function BackupsPage() {
     mutationFn: () =>
       backupsApi.updateConfig({
         enabled,
+        schedule_frequency: scheduleFrequency,
         schedule_day: scheduleDay,
+        schedule_day_of_month: scheduleDayOfMonth,
         schedule_hour: scheduleHour,
         schedule_minute: scheduleMinute,
         retention_count: retentionCount,
         databases: selectedDbs,
       }),
     onSuccess: () => {
-      toast.success('Jadwal backup mingguan disimpan.')
+      toast.success('Jadwal backup otomatis disimpan.')
       queryClient.invalidateQueries({ queryKey: ['backups', 'config'] })
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -285,7 +297,7 @@ export function BackupsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Backup & Google Drive"
-        description="Backup otomatis mingguan database PostgreSQL (pg_dump terkompresi) langsung ke Google Drive pribadimu."
+        description="Backup otomatis harian, mingguan, atau bulanan database PostgreSQL (pg_dump terkompresi) langsung ke Google Drive pribadimu."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <GlassButton
@@ -345,16 +357,25 @@ export function BackupsPage() {
 
           <GlassCard className="p-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-[var(--muted-foreground)]">Jadwal Mingguan</span>
+              <span className="text-xs font-medium text-[var(--muted-foreground)]">Jadwal Otomatis</span>
               <CalendarClock className="h-4 w-4 text-sky-500" />
             </div>
             <div className="mt-2 flex items-center gap-2">
               <GlassBadge tone={cfg?.enabled ? 'success' : 'neutral'}>
                 {cfg?.enabled ? 'Aktif' : 'Nonaktif'}
               </GlassBadge>
+              {cfg?.enabled && (
+                <GlassBadge tone="info">
+                  {cfg.schedule_frequency === 'daily'
+                    ? 'Harian'
+                    : cfg.schedule_frequency === 'monthly'
+                      ? 'Bulanan'
+                      : 'Mingguan'}
+                </GlassBadge>
+              )}
             </div>
             <p className="mt-1.5 truncate text-xs text-[var(--muted-foreground)]">
-              {cfg?.schedule_label || 'Aktifkan jadwal otomatis mingguan'}
+              {cfg?.schedule_label || 'Aktifkan jadwal backup otomatis'}
             </p>
           </GlassCard>
 
@@ -564,16 +585,16 @@ export function BackupsPage() {
           )}
         </GlassCard>
 
-        {/* Card 2: Weekly Schedule & Databases */}
+        {/* Card 2: Flexible Schedule & Databases */}
         <GlassCard className="p-5 space-y-4">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 text-base font-semibold text-[var(--foreground)]">
                 <CalendarClock className="h-4.5 w-4.5 text-[var(--accent)]" />
-                Jadwal Mingguan &amp; Database
+                Jadwal Otomatis &amp; Database
               </h2>
               <p className="mt-0.5 text-xs text-[var(--muted-foreground)]">
-                Scheduler berjalan otomatis sesuai WIB (Asia/Jakarta). File dump sementara di VPS langsung dihapus setelah upload ke Drive selesai.
+                Pilih frekuensi Harian, Mingguan, atau Bulanan sesuai WIB (Asia/Jakarta). File dump sementara di VPS langsung dihapus setelah upload ke Drive selesai.
               </p>
             </div>
             <label className="inline-flex items-center gap-2 cursor-pointer select-none">
@@ -590,23 +611,70 @@ export function BackupsPage() {
             </label>
           </div>
 
-          {/* Day / Hour / Minute / Retention */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="space-y-1.5">
-              <label className="block text-xs font-medium text-[var(--foreground)]">Hari</label>
-              <select
-                value={scheduleDay}
-                onChange={(e) => setScheduleDay(Number(e.target.value))}
-                disabled={!canWrite}
-                className="glass-input h-10 w-full rounded-xl px-3 text-xs text-[var(--foreground)]"
-              >
-                {DAYS_ID.map((d) => (
-                  <option key={d.value} value={d.value}>
-                    {d.label}
-                  </option>
-                ))}
-              </select>
+          {/* Frequency Selector */}
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-[var(--foreground)]">Frekuensi Backup</label>
+            <div className="grid grid-cols-3 gap-2">
+              {FREQUENCIES.map((opt) => {
+                const active = scheduleFrequency === opt.value
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    disabled={!canWrite}
+                    onClick={() => setScheduleFrequency(opt.value)}
+                    className={cn(
+                      'rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer disabled:cursor-not-allowed',
+                      active
+                        ? 'border-[var(--accent)] bg-[var(--accent)]/12 text-[var(--foreground)]'
+                        : 'border-[var(--border-subtle)] bg-[var(--surface-subtle)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]',
+                    )}
+                  >
+                    <div className="text-xs font-semibold">{opt.label}</div>
+                    <div className="text-[10px] opacity-80">{opt.desc}</div>
+                  </button>
+                )
+              })}
             </div>
+          </div>
+
+          {/* Day/Date / Hour / Minute / Retention */}
+          <div className={cn('grid grid-cols-2 gap-3', scheduleFrequency === 'daily' ? 'sm:grid-cols-3' : 'sm:grid-cols-4')}>
+            {scheduleFrequency === 'weekly' && (
+              <div className="space-y-1.5">
+                <label className="block text-xs font-medium text-[var(--foreground)]">Hari</label>
+                <select
+                  value={scheduleDay}
+                  onChange={(e) => setScheduleDay(Number(e.target.value))}
+                  disabled={!canWrite}
+                  className="glass-input h-10 w-full rounded-xl px-3 text-xs text-[var(--foreground)]"
+                >
+                  {DAYS_ID.map((d) => (
+                    <option key={d.value} value={d.value}>
+                      {d.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+
+            {scheduleFrequency === 'monthly' && (
+              <div className="space-y-1.5">
+                <label className="block text-xs font-medium text-[var(--foreground)]">Tanggal</label>
+                <select
+                  value={scheduleDayOfMonth}
+                  onChange={(e) => setScheduleDayOfMonth(Number(e.target.value))}
+                  disabled={!canWrite}
+                  className="glass-input h-10 w-full rounded-xl px-3 text-xs text-[var(--foreground)]"
+                >
+                  {Array.from({ length: 28 }, (_, i) => i + 1).map((dayNum) => (
+                    <option key={dayNum} value={dayNum}>
+                      Tanggal {dayNum}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div className="space-y-1.5">
               <label className="block text-xs font-medium text-[var(--foreground)]">Jam (WIB)</label>
@@ -816,7 +884,7 @@ export function BackupsPage() {
                       </td>
                       <td className="py-3 pr-3 whitespace-nowrap">
                         <GlassBadge tone={run.trigger_type === 'scheduled' ? 'info' : 'neutral'}>
-                          {run.trigger_type === 'scheduled' ? 'Mingguan' : 'Manual'}
+                          {run.trigger_type === 'scheduled' ? 'Otomatis' : 'Manual'}
                         </GlassBadge>
                       </td>
                       <td className="py-3 pr-3 whitespace-nowrap text-[var(--foreground)]">
