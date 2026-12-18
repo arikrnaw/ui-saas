@@ -662,3 +662,234 @@ export const uptimeApi = {
     return data.data
   },
 }
+
+export interface AiHubStatus {
+  configured: boolean
+  connected: boolean
+  url: string | null
+  latency_ms?: number
+  http_status?: number
+  error?: string
+}
+
+export interface AiHubApp {
+  id: string
+  code: string
+  name: string
+  description: string | null
+  api_key_prefix: string
+  api_key?: string
+  webhook_url: string | null
+  has_webhook_secret: boolean
+  allowed_providers: string[] | null
+  rate_limit_rpm: number
+  is_active: boolean
+  created_at: string
+}
+
+export interface AiHubProvider {
+  id: string
+  code: string
+  name: string
+  driver: 'gemini' | 'openai_compat'
+  base_url: string | null
+  has_api_key: boolean
+  has_env_fallback: boolean
+  ready: boolean
+  default_model: string
+  vision_model: string | null
+  audio_model: string | null
+  priority: number
+  is_enabled: boolean
+  supports_vision: boolean
+  supports_audio: boolean
+  supports_tools: boolean
+}
+
+export interface AiHubWahaInstance {
+  id: string
+  code: string
+  name: string
+  base_url: string
+  has_api_key: boolean
+  default_session: string
+  webhook_secret: string | null
+  is_active: boolean
+}
+
+export interface AiHubRoutingRule {
+  id: string
+  name: string
+  waha_instance_id: string
+  waha_instance_code: string
+  waha_instance_name: string
+  app_id: string
+  app_code: string
+  app_name: string
+  match_type: 'all' | 'group' | 'phone' | 'prefix'
+  match_value: string | null
+  strip_prefix: boolean
+  auto_transcribe_vn: boolean
+  priority: number
+  is_active: boolean
+}
+
+export interface AiHubOverview {
+  summary: {
+    apps_count: number
+    active_providers_count: number
+    waha_instances_count: number
+    routing_rules_count: number
+  }
+  ai_24h: {
+    total: number
+    success: number
+    failed: number
+    total_tokens: number
+    avg_latency_ms: number
+    by_app: Array<{ app_code: string; calls: number; tokens: number }>
+    by_provider: Array<{ provider_code: string; calls: number; avg_ms: number }>
+  }
+  wa_24h: {
+    inbound: number
+    outbound: number
+    failed: number
+  }
+  apps: AiHubApp[]
+  providers: AiHubProvider[]
+  waha_instances: AiHubWahaInstance[]
+}
+
+export interface AiHubAiLog {
+  id: string
+  app_code: string
+  operation: string
+  provider_code: string | null
+  model: string | null
+  key_source: string
+  status: string
+  total_tokens: number | null
+  latency_ms: number
+  fallback_used: boolean
+  error_message: string | null
+  created_at: string
+}
+
+export interface AiHubWaLog {
+  id: string
+  waha_instance_code: string
+  app_code: string | null
+  direction: 'in' | 'out'
+  chat_id: string
+  sender_phone: string | null
+  has_media: boolean
+  media_type: string | null
+  body_preview: string | null
+  status: string
+  error_message: string | null
+  created_at: string
+}
+
+export const aiHubApi = {
+  status: async () => {
+    const { data } = await apiClient.get<ApiEnvelope<AiHubStatus>>('/ai-hub/status')
+    return data.data
+  },
+  overview: async () => {
+    const { data } = await apiClient.get<ApiEnvelope<AiHubOverview>>('/ai-hub/overview')
+    return data.data
+  },
+  createApp: async (body: {
+    code: string
+    name: string
+    description?: string
+    webhook_url?: string
+    webhook_secret?: string
+  }) => {
+    const { data } = await apiClient.post<ApiEnvelope<AiHubApp>>('/ai-hub/apps', body)
+    return data.data
+  },
+  updateApp: async (id: string, body: Record<string, unknown>) => {
+    const { data } = await apiClient.patch<ApiEnvelope<AiHubApp>>(`/ai-hub/apps/${id}`, body)
+    return data.data
+  },
+  rotateAppKey: async (id: string) => {
+    const { data } = await apiClient.post<ApiEnvelope<AiHubApp>>(`/ai-hub/apps/${id}/rotate-key`)
+    return data.data
+  },
+  deleteApp: async (id: string) => {
+    const { data } = await apiClient.delete<ApiEnvelope<{ id: string; deleted: boolean }>>(`/ai-hub/apps/${id}`)
+    return data.data
+  },
+  upsertProvider: async (body: Record<string, unknown>) => {
+    const { data } = await apiClient.put<ApiEnvelope<AiHubProvider>>('/ai-hub/providers', body)
+    return data.data
+  },
+  testProvider: async (code: string) => {
+    const { data } = await apiClient.post<ApiEnvelope<{
+      provider: string
+      model: string
+      text: string
+      latency_ms: number
+    }>>(`/ai-hub/providers/${encodeURIComponent(code)}/test`)
+    return data.data
+  },
+  createWaha: async (body: {
+    code: string
+    name: string
+    base_url: string
+    api_key?: string
+    default_session?: string
+  }) => {
+    const { data } = await apiClient.post<ApiEnvelope<AiHubWahaInstance>>('/ai-hub/waha-instances', body)
+    return data.data
+  },
+  deleteWaha: async (id: string) => {
+    const { data } = await apiClient.delete<ApiEnvelope<{ id: string; deleted: boolean }>>(`/ai-hub/waha-instances/${id}`)
+    return data.data
+  },
+  wahaHealth: async (code: string) => {
+    const { data } = await apiClient.get<ApiEnvelope<{
+      status: string
+      latency_ms?: number
+      sessions: Array<{ name: string; status: string; me_id: string | null; me_name: string | null }>
+    }>>(`/ai-hub/waha-instances/${encodeURIComponent(code)}/health`)
+    return data.data
+  },
+  wahaTestSend: async (body: { instance_code?: string; chat_id: string; text?: string }) => {
+    const { data } = await apiClient.post<ApiEnvelope<{ sent: boolean; chat_id: string }>>(
+      '/ai-hub/waha-instances/test-send',
+      body,
+    )
+    return data.data
+  },
+  listRules: async () => {
+    const { data } = await apiClient.get<ApiEnvelope<AiHubRoutingRule[]>>('/ai-hub/routing-rules')
+    return data.data
+  },
+  createRule: async (body: {
+    name: string
+    waha_instance_id: string
+    app_id: string
+    match_type: 'all' | 'group' | 'phone' | 'prefix'
+    match_value?: string | null
+    strip_prefix?: boolean
+    auto_transcribe_vn?: boolean
+    priority?: number
+  }) => {
+    const { data } = await apiClient.post<ApiEnvelope<AiHubRoutingRule>>('/ai-hub/routing-rules', body)
+    return data.data
+  },
+  deleteRule: async (id: string) => {
+    const { data } = await apiClient.delete<ApiEnvelope<{ id: string; deleted: boolean }>>(`/ai-hub/routing-rules/${id}`)
+    return data.data
+  },
+  aiLogs: async (limit = 40) => {
+    const { data } = await apiClient.get<ApiEnvelope<AiHubAiLog[]>>('/ai-hub/logs/ai', { params: { limit } })
+    return data.data
+  },
+  waLogs: async (limit = 40) => {
+    const { data } = await apiClient.get<ApiEnvelope<AiHubWaLog[]>>('/ai-hub/logs/wa', { params: { limit } })
+    return data.data
+  },
+}

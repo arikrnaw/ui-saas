@@ -1,5 +1,6 @@
 import {
   Activity,
+  Bot,
   Boxes,
   Building2,
   CloudUpload,
@@ -119,6 +120,14 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         description: 'Monitor kesehatan server, WAHA, SSL, Disk & alert WA otomatis',
         descriptionKey: 'nav.uptime.desc',
       },
+      {
+        label: 'AI & WA Hub',
+        labelKey: 'nav.aiHub',
+        path: '/ai-hub',
+        icon: Bot,
+        description: 'Pusat AI Gateway (Gemini/OpenAI/Groq) & routing Bot WA lintas project',
+        descriptionKey: 'nav.aiHub.desc',
+      },
     ],
   },
   {
@@ -161,6 +170,7 @@ export const ROUTE_BREADCRUMBS: Record<
   '/migrations': { groupKey: 'nav.group.operations', labelKey: 'nav.migrations' },
   '/backups': { groupKey: 'nav.group.operations', labelKey: 'nav.backups' },
   '/uptime': { groupKey: 'nav.group.operations', labelKey: 'nav.uptime' },
+  '/ai-hub': { groupKey: 'nav.group.operations', labelKey: 'nav.aiHub' },
   '/admin-users': { groupKey: 'nav.group.administration', labelKey: 'nav.adminUsers' },
   '/settings': { groupKey: 'nav.group.administration', labelKey: 'nav.settings' },
 }
