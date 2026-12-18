@@ -9,8 +9,12 @@ import {
   Clock,
   Cpu,
   Database,
+  ExternalLink,
+  GitCommitHorizontal,
+  Hammer,
   HardDrive,
   Home,
+  Loader2,
   LogOut,
   Megaphone,
   MessageCircle,
@@ -37,7 +41,9 @@ import {
   YAxis,
 } from 'recharts'
 import {
+  deploymentsApi,
   servicesApi,
+  type DeploymentEvent,
   type ServiceControlSettings,
   type ServiceLiveMonitorData,
   type ServicePresenceSnapshot,
@@ -123,6 +129,13 @@ export function ServiceMonitorPage() {
     enabled: Boolean(id),
   })
 
+  const { data: deployData } = useQuery({
+    queryKey: ['deployments', 'service', svcDetail?.code],
+    queryFn: () => deploymentsApi.list({ service_code: svcDetail?.code, limit: 10 }),
+    enabled: Boolean(svcDetail?.code),
+    staleTime: 10_000,
+  })
+
   const {
     data: live,
     isLoading: liveLoading,
@@ -188,6 +201,12 @@ export function ServiceMonitorPage() {
       qc.setQueryData<ServiceLiveMonitorData | undefined>(['services', id, 'monitor-live'], (prev) =>
         prev ? { ...prev, settings } : prev,
       )
+    })
+
+    socket.on('deployment:update', (ev: DeploymentEvent) => {
+      if (svcDetail?.code && ev.service_code === svcDetail.code) {
+        qc.invalidateQueries({ queryKey: ['deployments', 'service', svcDetail.code] })
+      }
     })
 
     socket.on(
@@ -669,6 +688,82 @@ export function ServiceMonitorPage() {
                   </div>
                 </GlassCard>
               </div>
+
+              {/* Riwayat Build & Deploy (GitHub Actions) */}
+              <GlassCard className="p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Hammer className="h-4 w-4 text-[var(--primary)]" />
+                    <h3 className="font-display text-sm font-semibold">
+                      Riwayat Build &amp; Deploy (GitHub Actions)
+                    </h3>
+                  </div>
+                  {(deployData?.active_builds?.length ?? 0) > 0 && (
+                    <GlassBadge tone="warning" showIcon={false}>
+                      <Loader2 className="mr-1 inline h-3 w-3 animate-spin" />
+                      {deployData?.active_builds.length} sedang build
+                    </GlassBadge>
+                  )}
+                </div>
+                {(deployData?.items?.length ?? 0) === 0 ? (
+                  <p className="py-3 text-xs text-[var(--muted-foreground)]">
+                    Belum ada riwayat build tercatat. Saat kamu <code>git push</code> ke GitHub, status build API &amp; UI otomatis tampil live di sini.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-[var(--border-subtle)] text-xs">
+                    {(deployData?.items || []).map((d) => {
+                      const tone: GlassBadgeTone =
+                        d.status === 'success' ? 'success' : d.status === 'building' ? 'warning' : 'destructive'
+                      const label =
+                        d.status === 'success' ? 'Sukses' : d.status === 'building' ? 'Sedang Build' : 'Gagal'
+                      const firstLine = d.commit_message ? d.commit_message.split('\n')[0].trim() : ''
+                      return (
+                        <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <GlassBadge tone={tone} showIcon={false}>
+                                {d.status === 'building' && <Loader2 className="mr-1 inline h-3 w-3 animate-spin" />}
+                                {label}
+                              </GlassBadge>
+                              <span className="font-mono font-semibold text-[var(--foreground)]">{d.repo}</span>
+                              {d.commit_sha && (
+                                <span className="inline-flex items-center gap-0.5 font-mono text-[10px] text-[var(--muted-foreground)]">
+                                  <GitCommitHorizontal className="h-3 w-3" />
+                                  {d.commit_sha.slice(0, 7)}
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[11px] text-[var(--muted-foreground)] break-words">
+                              {firstLine || 'Manual / Push deploy'}
+                              {' · '}
+                              {new Date(d.started_at).toLocaleString('id-ID', {
+                                timeZone: 'Asia/Jakarta',
+                                day: '2-digit',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}{' '}
+                              WIB
+                              {d.duration_ms ? ` · ${(d.duration_ms / 1000).toFixed(1)} dtk` : ''}
+                            </p>
+                          </div>
+                          {d.run_url && (
+                            <a
+                              href={d.run_url}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="inline-flex shrink-0 items-center gap-1 rounded-full border border-[var(--border-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--foreground)] hover:bg-[var(--surface-hover)]"
+                            >
+                              <ExternalLink className="h-3 w-3" />
+                              Log
+                            </a>
+                          )}
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+              </GlassCard>
             </div>
           )}
 

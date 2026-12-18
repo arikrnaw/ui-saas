@@ -545,3 +545,31 @@ export const backupsApi = {
     return data.data
   },
 }
+
+export interface DeploymentEvent {
+  id: string
+  run_id: string | null
+  service_code: string
+  repo: string
+  component: 'api' | 'ui' | 'worker'
+  status: 'building' | 'success' | 'failed'
+  branch: string
+  commit_sha: string | null
+  commit_message: string | null
+  actor: string | null
+  run_url: string | null
+  error_message: string | null
+  started_at: string
+  finished_at: string | null
+  duration_ms: number | null
+}
+
+export const deploymentsApi = {
+  list: async (params?: { service_code?: string; repo?: string; limit?: number }) => {
+    const { data } = await apiClient.get<ApiEnvelope<{
+      active_builds: DeploymentEvent[]
+      items: DeploymentEvent[]
+    }>>('/deployments', { params })
+    return data.data
+  },
+}

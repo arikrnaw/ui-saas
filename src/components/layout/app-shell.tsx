@@ -4,6 +4,7 @@ import { GlassSidebar } from './glass-sidebar'
 import { GlassHeader } from './glass-header'
 import { TahoeBackdrop } from './tahoe-backdrop'
 import { GlassCommandMenu } from '@/components/glass/glass-command-menu'
+import { LiveDeployBanner } from '@/components/shared/live-deploy-banner'
 
 export function AppShell() {
   const location = useLocation()
@@ -17,6 +18,7 @@ export function AppShell() {
         <div className="flex min-w-0 flex-1 flex-col">
           <GlassHeader />
           <main className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 px-3.5 pb-[calc(env(safe-area-inset-bottom)+2.5rem)] pt-4 sm:px-6 sm:pt-5 lg:px-7">
+            <LiveDeployBanner />
             <motion.div
               key={location.pathname}
               className="min-w-0"

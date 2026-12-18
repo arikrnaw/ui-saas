@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Activity, Boxes, Pencil, PlugZap, Plus, Server, Trash2 } from 'lucide-react'
+import { Activity, Boxes, Loader2, Pencil, PlugZap, Plus, Server, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import { servicesApi } from '@/services/api'
+import { deploymentsApi, servicesApi } from '@/services/api'
 import { useI18n } from '@/i18n'
 import type { ServiceItem } from '@/types/api'
 import { getErrorMessage } from '@/lib/axios'
@@ -57,6 +57,13 @@ export function ServicesPage() {
 
   const { data, isLoading } = useQuery({ queryKey: ['services'], queryFn: () => servicesApi.list() })
   const services = data?.data || []
+
+  const { data: globalDeploys } = useQuery({
+    queryKey: ['deployments', 'global'],
+    queryFn: () => deploymentsApi.list({ limit: 20 }),
+    staleTime: 10_000,
+  })
+  const activeBuilds = globalDeploys?.active_builds || []
 
   const openCreate = () => {
     setEditing(null)
@@ -178,7 +185,9 @@ export function ServicesPage() {
       )}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {services.map((svc) => (
+        {services.map((svc) => {
+          const svcBuilds = activeBuilds.filter((b) => b.service_code === svc.code)
+          return (
           <GlassCard key={svc.id} interactive className="flex flex-col justify-between gap-4">
             <div className="space-y-3">
               <div className="flex items-start justify-between gap-3">
@@ -192,6 +201,12 @@ export function ServicesPage() {
                       {svc.is_default && (
                         <GlassBadge tone="info" showIcon={false}>
                           default
+                        </GlassBadge>
+                      )}
+                      {svcBuilds.length > 0 && (
+                        <GlassBadge tone="warning" showIcon={false}>
+                          <Loader2 className="mr-1 inline h-3 w-3 animate-spin" />
+                          Build: {svcBuilds.map((b) => b.component.toUpperCase()).join('+')}
                         </GlassBadge>
                       )}
                     </div>
@@ -260,7 +275,8 @@ export function ServicesPage() {
               </div>
             </div>
           </GlassCard>
-        ))}
+          )
+        })}
       </div>
 
       <GlassDialog open={open} onOpenChange={setOpen}>
