@@ -5,6 +5,7 @@ import {
   CloudUpload,
   Database,
   GitBranch,
+  HeartPulse,
   LayoutDashboard,
   Package,
   Settings,
@@ -110,6 +111,14 @@ export const NAVIGATION_GROUPS: NavGroup[] = [
         description: 'Backup mingguan otomatis PostgreSQL ke Google Drive',
         descriptionKey: 'nav.backups.desc',
       },
+      {
+        label: 'Uptime & Alert',
+        labelKey: 'nav.uptime',
+        path: '/uptime',
+        icon: HeartPulse,
+        description: 'Monitor kesehatan server, WAHA, SSL, Disk & alert WA otomatis',
+        descriptionKey: 'nav.uptime.desc',
+      },
     ],
   },
   {
@@ -151,6 +160,7 @@ export const ROUTE_BREADCRUMBS: Record<
   '/provisioning-jobs': { groupKey: 'nav.group.operations', labelKey: 'nav.provisioning' },
   '/migrations': { groupKey: 'nav.group.operations', labelKey: 'nav.migrations' },
   '/backups': { groupKey: 'nav.group.operations', labelKey: 'nav.backups' },
+  '/uptime': { groupKey: 'nav.group.operations', labelKey: 'nav.uptime' },
   '/admin-users': { groupKey: 'nav.group.administration', labelKey: 'nav.adminUsers' },
   '/settings': { groupKey: 'nav.group.administration', labelKey: 'nav.settings' },
 }

@@ -573,3 +573,92 @@ export const deploymentsApi = {
     return data.data
   },
 }
+
+export type UptimeTargetType = 'service_internal' | 'http' | 'ssl' | 'postgres' | 'disk'
+
+export interface UptimeMonitorItem {
+  id: string
+  name: string
+  target_type: UptimeTargetType
+  target_url: string | null
+  service_id: string | null
+  enabled: boolean
+  disk_threshold_pct: number
+  ssl_warn_days: number
+  last_status: 'up' | 'degraded' | 'down' | 'unknown'
+  last_latency_ms: number | null
+  last_message: string | null
+  last_details: Record<string, unknown> | null
+  last_checked_at: string | null
+  last_alerted_at: string | null
+  last_alert_status: string | null
+  consecutive_failures: number
+}
+
+export interface UptimeIncidentItem {
+  id: string
+  monitor_id: string
+  monitor_name: string
+  monitor_type: UptimeTargetType
+  status: 'up' | 'degraded' | 'down'
+  previous_status: string | null
+  latency_ms: number | null
+  message: string | null
+  alert_sent: boolean
+  created_at: string
+}
+
+export const uptimeApi = {
+  list: async () => {
+    const { data } = await apiClient.get<ApiEnvelope<{
+      whatsapp_alert_ready: boolean
+      summary: { total: number; enabled: number; up: number; degraded: number; down: number }
+      items: UptimeMonitorItem[]
+    }>>('/uptime')
+    return data.data
+  },
+  incidents: async (limit = 30) => {
+    const { data } = await apiClient.get<ApiEnvelope<UptimeIncidentItem[]>>('/uptime/incidents', {
+      params: { limit },
+    })
+    return data.data
+  },
+  checkNow: async () => {
+    const { data } = await apiClient.post<ApiEnvelope<{
+      checked: number
+      up: number
+      degraded: number
+      down: number
+    }>>('/uptime/check-now')
+    return data.data
+  },
+  checkOne: async (id: string) => {
+    const { data } = await apiClient.post<ApiEnvelope<UptimeMonitorItem>>(`/uptime/${id}/check`)
+    return data.data
+  },
+  create: async (body: {
+    name: string
+    target_type: UptimeTargetType
+    target_url?: string | null
+    service_id?: string | null
+    disk_threshold_pct?: number
+    ssl_warn_days?: number
+  }) => {
+    const { data } = await apiClient.post<ApiEnvelope<UptimeMonitorItem>>('/uptime', body)
+    return data.data
+  },
+  update: async (id: string, body: Partial<{
+    name: string
+    target_url: string | null
+    enabled: boolean
+    disk_threshold_pct: number
+    ssl_warn_days: number
+  }>) => {
+    const { data } = await apiClient.patch<ApiEnvelope<UptimeMonitorItem>>(`/uptime/${id}`, body)
+    return data.data
+  },
+  remove: async (id: string) => {
+    const { data } = await apiClient.delete<ApiEnvelope<{ id: string; deleted: boolean }>>(`/uptime/${id}`)
+    return data.data
+  },
+}
